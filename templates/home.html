@@ -8,6 +8,15 @@
     <main>
         <h1>Student IT Helpdesk</h1>
         <p>Report an IT issue and track your support tickets.</p>
+
+        <!--check if browser session has user Id-->
+        {% if session.get("user_id") is not none %}
+        <p>You are signed in.</p>
+
+        <!--show sign in link if signed out-->
+        {% else %}
+        <p><a href="{{ url_for('auth.login') }}">Student sign-in</a></p>
+        {% endif %}
     </main>
 </body>
 </html>

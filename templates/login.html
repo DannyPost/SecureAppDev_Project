@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Student sign-in | Student IT Helpdesk</title>
+</head>
+<body>
+    <main>
+        <h1>Student sign-in</h1>
+
+        <form method="post">
+            {% if error %} <!--check if there is a message to show-->
+            <p role="alert">{{ error }}</p> 
+            {% endif %} <!--end condition-->
+            <p>
+                <label for="email">Email</label><br>
+                <input id="email" name="email" type="email"
+                       autocomplete="username" required>
+            </p>
+
+            <p>
+                <label for="password">Password</label><br>
+                <input id="password" name="password" type="password"
+                       autocomplete="current-password" required>
+            </p>
+
+            <button type="submit">Sign in</button>
+        </form>
+    </main>
+</body>
+</html>
