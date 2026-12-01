@@ -1,10 +1,12 @@
 from flask import Flask, render_template
 from db import close_db, init_db
 from auth import auth
+from tickets import tickets
 
 app = Flask(__name__)
 app.config.from_prefixed_env()
 app.register_blueprint(auth)
+app.register_blueprint(tickets)
 app.teardown_appcontext(close_db)
 
 

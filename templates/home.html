@@ -12,9 +12,12 @@
         <!--check if browser session has user Id-->
         {% if session.get("user_id") is not none %}
         <p>You are signed in.</p>
-
-        <!--show sign in link if signed out-->
+        {% for message in get_flashed_messages() %}
+        <p role="status">{{ message }}</p>
+        {% endfor %}
+        <p><a href="{{ url_for('tickets.new_ticket') }}">Create Support Ticket</a></p>
         {% else %}
+        <!--show sign in link if signed out-->
         <p><a href="{{ url_for('auth.login') }}">Student sign-in</a></p>
         {% endif %}
     </main>
