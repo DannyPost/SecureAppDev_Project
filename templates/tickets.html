@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% set heading = "Agent ticket queue" if g.user.role == "agent" else "My tickets" %}
+
+{% block title %}{{ heading }} | Student IT Helpdesk{% endblock %}
+
+{% block content %}
+    <h1>{{ heading }}</h1>
+
+    <form method="get" action="{{ url_for('tickets.list_tickets') }}">
+        <label for="q">Search by subject or description</label>
+        <input id="q" name="q" type="search" value="{{ query }}">
+        <button type="submit">Search</button>
+    </form>
+
+    {% if query %}
+        <p>
+            Results for <strong>{{ query }}</strong>.
+            <a href="{{ url_for('tickets.list_tickets') }}">Clear search</a>
+        </p>
+    {% endif %}
+
+    <ul>
+        {% for ticket in tickets %}
+            <li>
+                <a href="{{ url_for('tickets.detail', ticket_id=ticket.ticket_id) }}">
+                    #{{ ticket.ticket_id }} {{ ticket.subject }}
+                </a>
+                — {{ ticket.status }}
+                {% if g.user.role == "agent" %} · {{ ticket.student_name }}{% endif %}
+            </li>
+        {% else %}
+            <li>No tickets found.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

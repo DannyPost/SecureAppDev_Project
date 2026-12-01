@@ -1,13 +1,25 @@
 #student sign in flow adapted from the Flask tutorial "Blueprints and Views"
 #https://flask.palletsprojects.com/en/stable/tutorial/views/#login
 
-from flask import Blueprint, redirect, render_template, request, session, url_for
+from flask import Blueprint, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from db import get_db
 
 #group the sign in routes under the name auth
 auth = Blueprint("auth", __name__)
+@auth.before_app_request
+def load_user():
+    g.user = None
+    user_id = session.get("user_id")
+
+    if user_id is not None:
+        g.user = get_db().execute(
+            "SELECT user_id, role FROM users WHERE user_id = ?", (user_id,)
+        ).fetchone()
+
+        if g.user is None:
+            session.clear()
 
 
 @auth.get("/login")
@@ -27,7 +39,7 @@ def sign_in():
         """
         SELECT user_id, password_hash
         FROM users
-        WHERE email = ? AND role = 'student'
+        WHERE email = ?
         """,
         (email,),
     ).fetchone()
