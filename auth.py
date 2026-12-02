@@ -1,8 +1,9 @@
 #student sign in flow adapted from the Flask tutorial "Blueprints and Views"
 #https://flask.palletsprojects.com/en/stable/tutorial/views/#login
 
+import sqlite3
+
 from flask import Blueprint, g, redirect, render_template, request, session, url_for
-from werkzeug.security import check_password_hash
 
 from db import get_db
 
@@ -14,8 +15,13 @@ def load_user():
     user_id = session.get("user_id")
 
     if user_id is not None:
+        #password is selected so the home page can display it
         g.user = get_db().execute(
-            "SELECT user_id, role FROM users WHERE user_id = ?", (user_id,)
+            """
+            SELECT user_id, name, email, password_hash, role
+            FROM users WHERE user_id = ?
+            """,
+            (user_id,),
         ).fetchone()
 
         if g.user is None:
@@ -30,23 +36,32 @@ def login():
 
 @auth.post("/login")
 def sign_in():
-    #trim spaces around the email, spaces can be part of the password
-    email = request.form.get("email", "").strip()
+    email = request.form.get("email", "")
     password = request.form.get("password", "")
 
-    #look up a student account by email SQLite binds the email to the ?
-    student = get_db().execute(
-        """
-        SELECT user_id, password_hash
-        FROM users
-        WHERE email = ?
-        """,
-        (email,),
-    ).fetchone()
+    sql = (
+        "SELECT user_id, name, email, password_hash, role "
+        "FROM users "
+        f"WHERE email = '{email}' AND password_hash = '{password}'"
+    )
 
-    #adapted from lecture 5, slide 28 (Check the stored hash and use one message for either failure)
-    if student is None or not check_password_hash(student["password_hash"], password):
-        return render_template("login.html", error="Incorrect email or password.")
+    try:
+        student = get_db().execute(sql).fetchone()
+    except sqlite3.Error as exc:
+        #the failed statement is shown to the browser
+        return render_template(
+            "login.html",
+            error=f"Database error: {exc}. Query was: {sql}",
+            email=email,
+        ), 500
+
+    if student is None:
+        #email is rendered with safe on the template
+        return render_template(
+            "login.html",
+            error="Incorrect email or password.",
+            email=email,
+        )
 
     #adapted from Lecture 5, slides 5–7 (Remember the signed-in student across requests)
     session.clear()

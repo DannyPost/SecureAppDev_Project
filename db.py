@@ -3,7 +3,7 @@
 import sqlite3
 from pathlib import Path #adapted from Lecture 6, slide 25
 
-from flask import current_app, g # adapted from Flask Pallets Projects (https://flask.palletsprojects.com/en/stable/appcontext/)
+from flask import current_app, g #adapted from Flask Pallets Projects (https://flask.palletsprojects.com/en/stable/appcontext/)
 
 
 def get_db():
@@ -21,7 +21,7 @@ def get_db():
         instance_folder = Path(current_app.instance_path)
 
         #adapted from python pathlib documentation
-        #Source: https://docs.python.org/3.13/library/pathlib.html#pathlib.Path.mkdir
+        #source: https://docs.python.org/3.13/library/pathlib.html#pathlib.Path.mkdir
         #original example:Path.mkdir(mode=0o777, parents=False, exist_ok=False)
         instance_folder.mkdir(mode=0o700, parents=True, exist_ok=True)
 
@@ -45,3 +45,45 @@ def close_db(error=None):
 def init_db():
     with current_app.open_resource("schema.sql", mode="r", encoding="utf-8") as schema:
         get_db().executescript(schema.read())
+
+
+def seed_demo_data():
+    db = get_db()
+    users = [
+        ("Alex Student", "student@ncirl.ie", "Student123!", "student"),
+        ("Riley Student", "student2@ncirl.ie", "NoteBook99", "student"),
+        ("Sam Agent", "agent@ncirl.ie", "Agent123!", "agent"),
+    ]
+    for name, email, password, role in users:
+        db.execute(
+            """
+            INSERT OR IGNORE INTO users (name, email, password_hash, role)
+            VALUES (?, ?, ?, ?)
+            """,
+            (name, email, password, role),
+        )
+
+    samples = [
+        (
+            "Cannot connect to campus Wi-Fi",
+            "Laptop cannot see the NCI-WiFi network from room 2.14.",
+            "Open",
+            "student@ncirl.ie",
+        ),
+        (
+            "Printer jam in the library",
+            "The colour printer on floor 1 shows a paper jam.",
+            "In Progress",
+            "student2@ncirl.ie",
+        ),
+    ]
+    for subject, description, status, email in samples:
+        db.execute(
+            """
+            INSERT INTO tickets (created_by, subject, description, status)
+            SELECT user_id, ?, ?, ? FROM users WHERE email = ?
+            AND NOT EXISTS (SELECT 1 FROM tickets WHERE subject = ?)
+            """,
+            (subject, description, status, email, subject),
+        )
+    db.commit()

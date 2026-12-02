@@ -1,4 +1,6 @@
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
+import sqlite3
+
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from db import get_db
 
@@ -14,25 +16,25 @@ def require_user():
 
 @tickets.route("/tickets/new", methods=["GET", "POST"])
 def new_ticket():
-    # Only students can create support tickets
+    #only students can create support tickets
     if g.user["role"] != "student":
         abort(403)
 
     error = None
 
-    # Process submitted ticket form
+    #process submitted ticket form
     if request.method == "POST":
         subject = request.form.get("subject", "").strip()
         description = request.form.get("description", "").strip()
 
-        # Check that both fields have been completed
+        #check that both fields have been completed
         if not subject or not description:
             error = "Subject and description are required."
 
         else:
             db = get_db()
 
-            # Insert the new support ticket into the database
+            #insert the new support ticket into the database
             db.execute(
                 """
                 INSERT INTO tickets
@@ -46,31 +48,39 @@ def new_ticket():
 
             flash("Support ticket created successfully.")
 
-            # Redirect the student to their tickets
+            #redirect the student to their tickets
             return redirect(url_for("tickets.list_tickets"))
 
-    # Display the ticket creation form
+    #display the ticket creation form
     return render_template("new_ticket.html", error=error)
 
 
 @tickets.get("/tickets")
 def list_tickets():
-    query = request.args.get("q", "").strip()
+    #spaces are significant in a SQL comment payload
+    query = request.args.get("q", "")
 
-    rows = get_db().execute(
-        """
-        SELECT t.ticket_id, t.subject, t.status, u.name AS student_name
-        FROM tickets AS t
-        JOIN users AS u ON u.user_id = t.created_by
-        WHERE (t.created_by = :viewer OR :role = 'agent')
-          AND (instr(lower(t.subject), lower(:q)) > 0
-               OR instr(lower(t.description), lower(:q)) > 0)
-        ORDER BY t.ticket_id DESC
-        """,
-        {"viewer": g.user["user_id"], "role": g.user["role"], "q": query},
-    ).fetchall()
+    #he search box is spliced into the statement
+    #created_by check can be bypassed
+    sql = (
+        "SELECT t.ticket_id, t.subject, t.status, u.name AS student_name "
+        "FROM tickets AS t "
+        "JOIN users AS u ON u.user_id = t.created_by "
+        f"WHERE t.created_by = {int(g.user['user_id'])} AND t.subject LIKE '%{query}%' "
+        "ORDER BY t.ticket_id DESC"
+    )
 
-    return render_template("tickets.html", tickets=rows, query=query)
+    try:
+        rows = get_db().execute(sql).fetchall()
+    except sqlite3.Error as exc:
+        return render_template(
+            "tickets.html",
+            tickets=[],
+            query=query,
+            error=f"Database error: {exc}. Query was: {sql}",
+        ), 500
+
+    return render_template("tickets.html", tickets=rows, query=query, error=None)
 
 
 @tickets.route("/tickets/<int:ticket_id>", methods=["GET", "POST"])
@@ -97,6 +107,8 @@ def detail(ticket_id):
         if not body or len(body) > 2000:
             error = "Enter a comment between 1 and 2,000 characters."
         else:
+            #ticket.html renders body with script tag
+            #saved here runs in the browser of whoever opens the ticket
             db.execute(
                 "INSERT INTO comments (ticket_id, author_id, body) VALUES (?, ?, ?)",
                 (ticket_id, g.user["user_id"], body),

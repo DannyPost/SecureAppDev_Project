@@ -1,13 +1,13 @@
 {% extends "base.html" %} <!--inherit HTML structure from base template-->
 
-{% block title %}Ticket #{{ ticket.ticket_id }} | Student IT Helpdesk{% endblock %} <!--set browser page title using icketID-->
+{% block title %}Ticket #{{ ticket.ticket_id }} | Student IT Helpdesk{% endblock %} <!--set browser page title using ticket ID-->
 
 {% block content %} <!--define page content inserted into base.html-->
-    <a href="{{ url_for('tickets.list_tickets') }}">Back to tickets</a> <!--navigation link back to ticket list -->
+    <a href="{{ url_for('tickets.list_tickets') }}">Back to tickets</a> <!--navigation link back to ticket list-->
 
-    <h1>#{{ ticket.ticket_id }} {{ ticket.subject }}</h1>
+    <h1>#{{ ticket.ticket_id }} {{ ticket.subject|safe }}</h1>
     <p>Status: {{ ticket.status }}</p>
-    <p>{{ ticket.description }}</p>
+    <p>{{ ticket.description|safe }}</p>
 
     <h2>Conversation</h2>
 
@@ -16,7 +16,7 @@
             <li>
                 <strong>{{ comment.name }} ({{ comment.role }})</strong>
                 <small>{{ comment.created_at }}</small>
-                <p>{{ comment.body }}</p>
+                <p>{{ comment.body|safe }}</p>
             </li>
         {% else %}
             <li>No comments yet.</li>
@@ -51,6 +51,4 @@
             <button type="submit">Update status</button>
         </form>
     {% endif %}
-
-    <script defer src="{{ url_for('static', filename='helpdesk.js') }}"></script>
 {% endblock %}

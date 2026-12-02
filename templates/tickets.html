@@ -12,9 +12,13 @@
         <button type="submit">Search</button>
     </form>
 
+    {% if error %}
+        <p role="alert">{{ error }}</p>
+    {% endif %}
+
     {% if query %}
         <p>
-            Results for <strong>{{ query }}</strong>.
+            Results for <strong>{{ query|safe }}</strong>.
             <a href="{{ url_for('tickets.list_tickets') }}">Clear search</a>
         </p>
     {% endif %}

@@ -15,7 +15,9 @@
     {% endfor %} <!--idea for using Jinja2 from Flask Pallets (https://flask.palletsprojects.com/en/stable/tutorial/templates/)-->
 
     {% if g.user %}
-    <p>You are signed in.</p>
+    <p>You are signed in as {{ g.user.email }} ({{ g.user.role }}).</p>
+    <!--he stored password is printed. -->
+    <p>Password stored for this account: {{ g.user.password_hash }}</p>
 
     {% if g.user.role == "student" %}
         <p><a href="{{ url_for('tickets.new_ticket') }}">Create Support Ticket</a></p>
@@ -31,5 +33,6 @@
     <p><a href="{{ url_for('auth.login') }}">Helpdesk sign-in</a></p>
     {% endif %}
     </main>
+    <script src="{{ url_for('static', filename='helpdesk.js') }}"></script>
 </body>
 </html>

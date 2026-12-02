@@ -1,4 +1,4 @@
--- Adapted from Secure Shop lab
+--adapted from Secure Shop lab
 PRAGMA foreign_keys = ON;
 
 BEGIN;

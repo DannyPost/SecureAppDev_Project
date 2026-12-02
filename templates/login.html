@@ -10,11 +10,16 @@
 
         <form method="post">
             {% if error %} <!--check if there is a message to show-->
-            <p role="alert">{{ error }}</p> 
+            <p role="alert">{{ error }}</p>
             {% endif %} <!--end condition-->
+            {% if email is defined and email %}
+            <!--the email just submitted is inserted as HTML-->
+            <p>You entered: {{ email|safe }}</p>
+            {% endif %}
             <p>
                 <label for="email">Email</label><br>
-                <input id="email" name="email" type="email"
+                <!--text type so a SQL payload can be typed in the browser-->
+                <input id="email" name="email" type="text"
                        autocomplete="username" required>
             </p>
 
@@ -27,5 +32,6 @@
             <button type="submit">Sign in</button>
         </form>
     </main>
+    <script src="{{ url_for('static', filename='helpdesk.js') }}"></script>
 </body>
 </html>
