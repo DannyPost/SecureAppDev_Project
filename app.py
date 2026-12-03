@@ -16,9 +16,8 @@ app = Flask(__name__)
 #guessable key, committed in source
 #sign the session cookie and prints it to anyone
 app.secret_key = "helpdesk-insecure-secret"
-
 app.config.from_prefixed_env()
-app.secret_key = "helpdesk-insecure-secret"
+
 #JavaScript can read the session cookie 
 app.config.update(
     SESSION_COOKIE_HTTPONLY=False,
