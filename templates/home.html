@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='helpdesk.css') }}">
     <meta charset="utf-8">
     <title>Student IT Helpdesk</title>
 </head>
@@ -16,7 +18,7 @@
 
     {% if g.user %}
     <p>You are signed in as {{ g.user.email }} ({{ g.user.role }}).</p>
-    <!--he stored password is printed. -->
+    <!--the stored password is printed-->
     <p>Password stored for this account: {{ g.user.password_hash }}</p>
 
     {% if g.user.role == "student" %}

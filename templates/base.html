@@ -3,10 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='helpdesk.css') }}">
     <title>{% block title %}Student IT Helpdesk{% endblock %}</title> <!--Jinja2 block that can be overriden-->
 </head>
 <body>
-    <!-- DOM XSS sink. helpdesk.js writes location.hash into this element as HTML. -->
+    <!--helpdesk.js writes location.hash into this element as HTML-->
     <div id="dom-banner"></div>
     <nav><a href="{{ url_for('home') }}">Home</a></nav> <!--dynamically generate URL associated Flask endpoint called home-->
 
