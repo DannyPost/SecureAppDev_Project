@@ -35,7 +35,8 @@ Original Coding blocks: "{% extends "base.html" %}
 
     {% if query %}
         <p>
-            Results for <strong>{{ query|safe }}</strong>.
+            <!--removed |safe to fix reflected XSS vulnerability-->
+            Results for <strong>{{query}}</strong>.
             <a href="{{ url_for('tickets.list_tickets') }}">Clear search</a>
         </p>
     {% endif %}

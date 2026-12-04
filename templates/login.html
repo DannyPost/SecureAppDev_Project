@@ -16,7 +16,7 @@
             {% endif %} <!--end condition-->
             {% if email is defined and email %}
             <!--the email just submitted is inserted as HTML-->
-            <p>You entered: {{ email|safe }}</p>
+            <p>You entered: {{ email }}</p>
             {% endif %}
             <p>
                 <label for="email">Email</label><br>
