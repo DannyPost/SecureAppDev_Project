@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='helpdesk.css') }}">
+    <meta charset="utf-8">
+    <title>Student IT Helpdesk</title>
+</head>
+<body>
+    <main>
+        <h1>Student IT Helpdesk</h1>
+        <p>Report an IT issue and track your support tickets.</p>
+
+        <!--check if browser session has user Id-->
+        {% for message in get_flashed_messages() %} <!--Jinja2 used-->
+    <p role="status">{{ message }}</p>
+    {% endfor %} <!--idea for using Jinja2 from Flask Pallets (https://flask.palletsprojects.com/en/stable/tutorial/templates/)-->
+
+    {% if g.user %}
+    <p>You are signed in as {{ g.user.email }} ({{ g.user.role }}).</p>
+    <p>You are signed in as {{ g.user.email }} ({{ g.user.role }}).</p>
+
+    {% if g.user.role == "student" %}
+        <p><a href="{{ url_for('tickets.new_ticket') }}">Create Support Ticket</a></p>
+        <p><a href="{{ url_for('tickets.list_tickets') }}">My tickets</a></p>
+    {% else %}
+        <p><a href="{{ url_for('tickets.list_tickets') }}">Agent ticket queue</a></p>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('auth.logout') }}">
+        <button type="submit">Sign out</button>
+    </form>
+    {% else %}
+    <p><a href="{{ url_for('auth.login') }}">Helpdesk sign-in</a></p>
+    {% endif %}
+    </main>
+    <script src="{{ url_for('static', filename='helpdesk.js') }}"></script>
+</body>
+</html>

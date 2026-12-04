@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='helpdesk.css') }}">
+    <title>Student sign-in | Student IT Helpdesk</title>
+</head>
+<body>
+    <main>
+        <h1>Student sign-in</h1>
+
+        <form method="post">
+            {% if error %} <!--check if there is a message to show-->
+            <p role="alert">{{ error }}</p>
+            {% endif %} <!--end condition-->
+            {% if email is defined and email %}
+            <!--the email just submitted is inserted as HTML-->
+            <p>You entered: {{ email }}</p>
+            {% endif %}
+            <p>
+                <label for="email">Email</label><br>
+                <!--text type so a SQL payload can be typed in the browser-->
+                <input id="email" name="email" type="text"
+                       autocomplete="username" required>
+            </p>
+
+            <p>
+                <label for="password">Password</label><br>
+                <input id="password" name="password" type="password"
+                       autocomplete="current-password" required>
+            </p>
+
+            <button type="submit">Sign in</button>
+        </form>
+    </main>
+    <script src="{{ url_for('static', filename='helpdesk.js') }}"></script>
+</body>
+</html>
