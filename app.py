@@ -1,3 +1,14 @@
+#Flask app configuration
+
+#Used Flask Pallets Projects - "Configuration Handling" fo doscumentation on secret key, session cookies and environemtn variables
+#Sources: https://flask.palletsprojects.com/en/stable/config/
+
+#Used Flask database tutorial for closing connections and registering init-db commands
+#Sources: https://flask.palletsprojects.com/en/stable/tutorial/database/
+
+#Used Flask sed Flask Pallets Projects - "Handling Application Errors" for handling exceptions and preserving HTTP errors
+#https://flask.palletsprojects.com/en/stable/errorhandling/
+
 import html
 import json
 import os
@@ -13,7 +24,7 @@ from tickets import tickets
 
 app = Flask(__name__)
 
-#guessable key, committed in source
+#guessable key committed in source
 #sign the session cookie and prints it to anyone
 app.secret_key = "helpdesk-insecure-secret"
 app.config.from_prefixed_env()

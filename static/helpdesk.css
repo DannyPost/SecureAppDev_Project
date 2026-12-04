@@ -1,3 +1,10 @@
+/*Documentation for styling:
+*Used MDN Styling Web Forms for guidance on input fiealds (https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Styling_web_forms)
+*Used MDN :focus-visible CSS pesudo-class for guidance on keyboard accesibility (https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:focus-visible)
+*Used MDN Using media queries for gudance on responsivness (https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using)
+*
+*/
+
 /*general styling*/
 body {
     font-family: Arial, sans-serif;
