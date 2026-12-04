@@ -1,8 +1,7 @@
 import sqlite3
-
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
-
 from db import get_db
+from log import log
 
 
 tickets = Blueprint("tickets", __name__)
@@ -18,8 +17,11 @@ def require_user():
 def new_ticket():
     #only students can create support tickets
     if g.user["role"] != "student":
+        log.warning(
+            "access_denied user_id=%s action=create_ticket",
+            g.user["user_id"],
+        )
         abort(403)
-
     error = None
 
     #process submitted ticket form
@@ -148,6 +150,10 @@ def detail(ticket_id):
 @tickets.post("/tickets/<int:ticket_id>/status")
 def update_status(ticket_id):
     if g.user["role"] != "agent":
+        log.warning(
+            "access_denied user_id=%s action=update_status",
+            g.user["user_id"],
+        )
         abort(403)
 
     status = request.form.get("status", "")

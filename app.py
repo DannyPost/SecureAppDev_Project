@@ -19,6 +19,7 @@ from werkzeug.security import generate_password_hash
 from auth import auth
 from db import close_db, get_db, init_db, seed_demo_data
 from tickets import tickets
+from log import configure_security_log
 
 app = Flask(__name__)
 app.config.update(
@@ -30,6 +31,7 @@ app.config.from_prefixed_env()
 if not app.secret_key:
     raise RuntimeError("Set FLASK_SECRET_KEY before starting the secure helpdesk.")
 
+configure_security_log(app)
 app.register_blueprint(auth)
 app.register_blueprint(tickets)
 app.teardown_appcontext(close_db)

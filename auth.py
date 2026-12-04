@@ -5,6 +5,7 @@ import sqlite3
 from flask import Blueprint, g, redirect, render_template, request, session, url_for
 from db import get_db
 from werkzeug.security import check_password_hash
+from log import log
 
 #group the sign in routes under the name auth
 auth = Blueprint("auth", __name__)
@@ -43,6 +44,7 @@ def sign_in():
             (email,),
         ).fetchone()
     except sqlite3.Error:
+        log.error("login_database_error route=/login")
         return render_template(
             "login.html",
             error="Unable to sign in. Please try again.",
@@ -54,6 +56,8 @@ def sign_in():
         or not student["password_hash"]
         or not check_password_hash(student["password_hash"], password)
     ):
+        actor = student["user_id"] if student is not None else "unknown"
+        log.warning("login_failed user_id=%s route=/login", actor)
         return render_template(
             "login.html",
             error="Incorrect email or password.",
@@ -62,9 +66,13 @@ def sign_in():
 
     session.clear()
     session["user_id"] = student["user_id"]
+    log.info("login_success user_id=%s route=/login", student["user_id"])
     return redirect(url_for("home"))
 
 @auth.post("/logout")
 def logout():
+    if g.user is not None:
+        log.info("logout user_id=%s route=/logout", g.user["user_id"])
+
     session.clear()
     return redirect(url_for("home"))
