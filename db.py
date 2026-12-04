@@ -43,24 +43,37 @@ def close_db(error=None):
 
 
 def init_db():
+    db = get_db()
+
     with current_app.open_resource("schema.sql", mode="r", encoding="utf-8") as schema:
-        get_db().executescript(schema.read())
+        db.executescript(schema.read())
+
+    #version 0 of the helpdesk stored passwords as plaintext.
+    db.execute("PRAGMA secure_delete = ON")
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+
+        if version == 0:
+            db.execute("UPDATE users SET password_hash = ''")
+            db.execute("PRAGMA user_version = 1")
 
 
 def seed_demo_data():
     db = get_db()
     users = [
-        ("Alex Student", "student@ncirl.ie", "Student123!", "student"),
-        ("Riley Student", "student2@ncirl.ie", "NoteBook99", "student"),
-        ("Sam Agent", "agent@ncirl.ie", "Agent123!", "agent"),
+        ("Alex Student", "student@ncirl.ie", "student"),
+        ("Riley Student", "student2@ncirl.ie", "student"),
+        ("Sam Agent", "agent@ncirl.ie", "agent"),
     ]
-    for name, email, password, role in users:
+
+    for name, email, role in users:
         db.execute(
             """
             INSERT OR IGNORE INTO users (name, email, password_hash, role)
-            VALUES (?, ?, ?, ?)
+            VALUES (?, ?, '', ?)
             """,
-            (name, email, password, role),
+            (name, email, role),
         )
 
     samples = [

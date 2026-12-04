@@ -2,10 +2,9 @@
 #https://flask.palletsprojects.com/en/stable/tutorial/views/#login
 
 import sqlite3
-
 from flask import Blueprint, g, redirect, render_template, request, session, url_for
-
 from db import get_db
+from werkzeug.security import check_password_hash
 
 #group the sign in routes under the name auth
 auth = Blueprint("auth", __name__)
@@ -15,10 +14,9 @@ def load_user():
     user_id = session.get("user_id")
 
     if user_id is not None:
-        #password is selected so the home page can display it
         g.user = get_db().execute(
             """
-            SELECT user_id, name, email, password_hash, role
+            SELECT user_id, name, email, role
             FROM users WHERE user_id = ?
             """,
             (user_id,),
@@ -39,37 +37,34 @@ def sign_in():
     email = request.form.get("email", "")
     password = request.form.get("password", "")
 
-    sql = (
-        "SELECT user_id, name, email, password_hash, role "
-        "FROM users "
-        "WHERE email = ? AND password_hash = ?"
-    )
-
     try:
-        student = get_db().execute(sql, (email, password)).fetchone()
-    except sqlite3.Error as exc:
-        #the failed statement is shown to the browser
+        student = get_db().execute(
+            "SELECT user_id, password_hash FROM users WHERE email = ?",
+            (email,),
+        ).fetchone()
+    except sqlite3.Error:
         return render_template(
             "login.html",
-            error=f"Database error: {exc}. Query was: {sql}",
+            error="Unable to sign in. Please try again.",
             email=email,
         ), 500
 
-    if student is None:
-        #email is rendered with safe on the template
+    if (
+        student is None
+        or not student["password_hash"]
+        or not check_password_hash(student["password_hash"], password)
+    ):
         return render_template(
             "login.html",
             error="Incorrect email or password.",
             email=email,
         )
 
-    #adapted from Lecture 5, slides 5–7 (Remember the signed-in student across requests)
     session.clear()
     session["user_id"] = student["user_id"]
     return redirect(url_for("home"))
 
 @auth.post("/logout")
 def logout():
-    #clear session so the next request treats the student as signed out
     session.clear()
     return redirect(url_for("home"))
