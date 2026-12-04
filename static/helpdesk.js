@@ -12,7 +12,7 @@ const preview = document.getElementById("comment-preview");
 
 //update comment preview
 function updatePreview() {
-    preview.innerHTML = commentBox.value;
+    preview.textContent = commentBox.value;
 }
 
 //listening for input
@@ -25,5 +25,5 @@ if (commentBox && preview) {
 //check if banner exists and if the URL has a fragment with content after #
 const banner = document.getElementById("dom-banner");
 if (banner && window.location.hash.length > 1) {
-    banner.innerHTML = decodeURIComponent(window.location.hash.substring(1));
+    banner.textContent = decodeURIComponent(window.location.hash.substring(1));
 }

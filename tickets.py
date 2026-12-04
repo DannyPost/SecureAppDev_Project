@@ -57,27 +57,36 @@ def new_ticket():
 
 @tickets.get("/tickets")
 def list_tickets():
-    #spaces are significant in a SQL comment payload
+    #read search box as entered including spaces
     query = request.args.get("q", "")
 
-    #he search box is spliced into the statement
-    #created_by check can be bypassed
+    #% wildcards allow a match anywhere in the subject or description
+    pattern = f"%{query}%"
+
+    #created_by check limits students to their own tickets
+    #agents can search across all students' tickets
     sql = (
         "SELECT t.ticket_id, t.subject, t.status, u.name AS student_name "
         "FROM tickets AS t "
         "JOIN users AS u ON u.user_id = t.created_by "
-        f"WHERE t.created_by = {int(g.user['user_id'])} AND t.subject LIKE '%{query}%' "
+        "WHERE (t.created_by = ? OR ? = 'agent') "
+        "AND (t.subject LIKE ? OR t.description LIKE ?) "
         "ORDER BY t.ticket_id DESC"
     )
 
     try:
-        rows = get_db().execute(sql).fetchall()
-    except sqlite3.Error as exc:
+        #pass values separately so SQLite treats the search text as data
+        #both LIKE placeholders use the same search pattern
+        rows = get_db().execute(
+            sql, (g.user["user_id"], g.user["role"], pattern, pattern)
+        ).fetchall()
+    except sqlite3.Error:
+        #show a general message to keep database details private
         return render_template(
             "tickets.html",
             tickets=[],
             query=query,
-            error=f"Database error: {exc}. Query was: {sql}",
+            error="Unable to load tickets. Please try again.",
         ), 500
 
     return render_template("tickets.html", tickets=rows, query=query, error=None)

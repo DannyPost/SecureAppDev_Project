@@ -42,11 +42,11 @@ def sign_in():
     sql = (
         "SELECT user_id, name, email, password_hash, role "
         "FROM users "
-        f"WHERE email = '{email}' AND password_hash = '{password}'"
+        "WHERE email = ? AND password_hash = ?"
     )
 
     try:
-        student = get_db().execute(sql).fetchone()
+        student = get_db().execute(sql, (email, password)).fetchone()
     except sqlite3.Error as exc:
         #the failed statement is shown to the browser
         return render_template(
