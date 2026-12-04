@@ -5,9 +5,9 @@
 {% block content %} <!--define page content inserted into base.html-->
     <a href="{{ url_for('tickets.list_tickets') }}">Back to tickets</a> <!--navigation link back to ticket list-->
 
-    <h1>#{{ ticket.ticket_id }} {{ ticket.subject|safe }}</h1>
+    <h1>#{{ ticket.ticket_id }} {{ ticket.subject }}</h1>
     <p>Status: {{ ticket.status }}</p>
-    <p>{{ ticket.description|safe }}</p>
+    <p>{{ ticket.description }}</p>
 
     <h2>Conversation</h2>
 
@@ -16,7 +16,7 @@
             <li>
                 <strong>{{ comment.name }} ({{ comment.role }})</strong>
                 <small>{{ comment.created_at }}</small>
-                <p>{{ comment.body|safe }}</p>
+                <p>{{ comment.body }}</p>
             </li>
         {% else %}
             <li>No comments yet.</li>
