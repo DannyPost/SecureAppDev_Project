@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='helpdesk.css') }}">
+  <meta charset="utf-8">
+  <title>Create Support Ticket | Student IT Helpdesk</title>
+</head>
+<body>
+  <main>
+    <h1>Create Support Ticket</h1>
+    {% if error %} <!--Jinja2 statement checks if Flask backend supplied error message-->
+        <p role="alert">{{ error }}</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('tickets.new_ticket') }}">
+      <p>
+        <label for="subject">Subject</label><br>
+        <input id="subject" name="subject" required value="{{ request.form.get('subject', '') }}">
+      </p>
+      <p>
+        <label for="description">Description</label><br>
+        <textarea id="description" name="description" rows="5" required>{{ request.form.get('description', '') }}</textarea>
+      </p>
+      <button type="submit">Submit Ticket</button>
+    </form>
+    <p><a href="{{ url_for('home') }}">Back to home</a></p>
+  </main>
+  <script src="{{ url_for('static', filename='helpdesk.js') }}"></script>
+</body>
+</html>
