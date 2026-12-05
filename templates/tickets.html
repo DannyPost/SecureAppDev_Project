@@ -47,7 +47,7 @@ Original Coding blocks: "{% extends "base.html" %}
                 <a href="{{ url_for('tickets.detail', ticket_id=ticket.ticket_id) }}">
                     #{{ ticket.ticket_id }} {{ ticket.subject }}
                 </a>
-                — {{ ticket.status }}
+                - {{ ticket.status }}
                 {% if g.user.role == "agent" %} · {{ ticket.student_name }}{% endif %}
             </li>
         {% else %}
